@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>대표소개 | 온담(溫談)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'NostalgicGukhanbakOchungiWriterKim';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2607161334@griunxhangeulochungikim-regular/griunxhangeulochungikim-regular/GriunXHangeulOCHUNGIKIM-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+  :root{
+    --ivory:#f7f4ee;
+    --ivory-soft:#fbf9f5;
+    --navy:#20293a;
+    --navy-soft:#4a5568;
+    --gold:#b08a4e;
+    --gold-soft:#d8c39f;
+    --line:#e4ddce;
+    --header-bg:rgba(247,244,238,0.9);
+  }
+  :root[data-theme="dark"]{
+    --ivory:#12151c;
+    --ivory-soft:#1a1f29;
+    --navy:#eef0f4;
+    --navy-soft:#a3abbd;
+    --gold:#d8ad6d;
+    --gold-soft:#6b5636;
+    --line:#2a3040;
+    --header-bg:rgba(18,21,28,0.85);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    background:var(--ivory);
+    color:var(--navy);
+    line-height:1.8;
+    letter-spacing:-0.01em;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  h1,h2,h3,.brand{font-family:'Noto Serif KR', serif;}
+  a{color:inherit;text-decoration:none;}
+
+  header{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw;
+    background:var(--header-bg);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    transition:background-color .3s ease, border-color .3s ease;
+  }
+  .brand{font-size:1.3rem; font-weight:600; color:var(--navy); letter-spacing:0.04em;}
+  .brand span{
+    display:block; font-family:'Noto Sans KR', sans-serif;
+    font-size:0.62rem; font-weight:400; letter-spacing:0.28em;
+    color:var(--gold); margin-top:2px;
+  }
+  .nav-wrap{display:flex; align-items:center; gap:12px;}
+  .theme-toggle, .menu-toggle{
+    background:none;
+    border:1px solid var(--line);
+    border-radius:50%;
+    width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.05rem;
+    cursor:pointer;
+    line-height:1;
+    transition:transform .2s ease, border-color .3s ease;
+  }
+  .theme-toggle:hover, .menu-toggle:hover{transform:scale(1.08); border-color:var(--gold);}
+  .menu-toggle{display:none;}
+  nav ul{display:flex; gap:32px; list-style:none;}
+  nav a{position:relative; font-size:0.85rem; color:var(--navy-soft); transition:color .2s;}
+  nav a::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:-6px;
+    width:100%;
+    height:1px;
+    background:var(--gold);
+    transform:scaleX(0);
+    transform-origin:right;
+    transition:transform .3s ease;
+  }
+  nav a:hover, nav a.active{color:var(--gold);}
+  nav a:hover::after, nav a.active::after{
+    transform-origin:left;
+    transform:scaleX(1);
+  }
+
+  .hero{
+    text-align:center;
+    padding:110px 6vw 70px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(176,138,78,0.08), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(176,138,78,0.06), transparent 45%),
+      var(--ivory-soft);
+  }
+  .hero .section-label{
+    display:inline-block; font-size:0.72rem; letter-spacing:0.3em;
+    color:var(--gold); margin-bottom:16px; font-weight:500;
+  }
+  .hero h1{font-size:clamp(2.2rem, 5vw, 3.2rem); font-weight:700; margin-bottom:16px;}
+  .hero p{
+    max-width:520px; margin:0 auto; color:var(--navy-soft);
+    font-size:1.02rem;
+  }
+
+  section{padding:90px 6vw; max-width:1080px; margin:0 auto;}
+
+  /* Profile cards */
+  .profiles{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:36px;
+  }
+  .profile-card{
+    background:var(--ivory-soft);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:44px 36px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .profile-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 16px 30px -18px rgba(32,41,58,0.35);
+  }
+  .avatar{
+    width:72px; height:72px;
+    border-radius:50%;
+    background:var(--navy);
+    color:var(--gold-soft);
+    font-family:'Noto Serif KR', serif;
+    font-size:1.3rem;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:24px;
+  }
+  .profile-card .role{
+    font-size:0.75rem;
+    letter-spacing:0.15em;
+    color:var(--gold);
+    font-weight:500;
+    margin-bottom:8px;
+  }
+  .profile-card h3{
+    font-size:1.4rem;
+    font-weight:600;
+    margin-bottom:18px;
+    color:var(--navy);
+  }
+  .profile-card p{
+    font-size:0.92rem;
+    color:var(--navy-soft);
+  }
+
+  /* Synergy quote */
+  .synergy{
+    background:var(--navy);
+    color:var(--ivory);
+    border-radius:4px;
+    padding:70px 8vw;
+    text-align:center;
+  }
+  .synergy .section-label{color:var(--gold-soft);}
+  .synergy blockquote{
+    font-family:'NostalgicGukhanbakOchungiWriterKim', 'Noto Serif KR', serif;
+    font-size:1.8rem;
+    line-height:1.7;
+    margin:24px 0;
+    color:var(--ivory);
+  }
+  .synergy p{color:#c9cfda; font-size:0.95rem; max-width:600px; margin:0 auto;}
+
+  /* Tone */
+  .tone{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    align-items:center;
+  }
+  .tone-quote{
+    font-family:'Noto Serif KR', serif;
+    font-size:1.3rem;
+    line-height:1.6;
+    color:var(--navy);
+    padding-left:24px;
+    border-left:3px solid var(--gold);
+  }
+  .tone-body p{color:var(--navy-soft); font-size:0.95rem;}
+
+  .cta{
+    text-align:center;
+    padding:0 6vw 110px;
+  }
+  .cta a{
+    display:inline-block;
+    padding:16px 44px;
+    border:1px solid var(--navy);
+    border-radius:999px;
+    font-size:0.9rem;
+    color:var(--navy);
+    transition:.2s;
+  }
+  .cta a:hover{background:var(--navy); color:var(--ivory);}
+
+  footer{
+    text-align:center;
+    padding:50px 6vw 40px;
+    font-size:0.8rem;
+    color:var(--navy-soft);
+    border-top:1px solid var(--line);
+  }
+  .footer-nav{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:24px;
+    margin-bottom:18px;
+  }
+  .footer-nav a{
+    font-size:0.82rem;
+    color:var(--navy-soft);
+    transition:color .2s;
+  }
+  .footer-nav a:hover{color:var(--gold);}
+
+  /* Scroll reveal */
+  .reveal{
+    opacity:0;
+    transform:translateY(32px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (max-width:760px){
+    .menu-toggle{display:flex;}
+    nav{
+      position:absolute;
+      top:100%; left:0; right:0;
+      background:var(--header-bg);
+      backdrop-filter:blur(6px);
+      border-bottom:1px solid var(--line);
+      max-height:0;
+      overflow-y:auto;
+      transition:max-height .3s ease;
+    }
+    nav.open{max-height:70vh;}
+    nav ul{flex-direction:column; gap:0; padding:8px 6vw 20px;}
+    nav ul li{padding:12px 0; border-bottom:1px solid var(--line);}
+    nav ul li:last-child{border-bottom:none;}
+    .profiles{grid-template-columns:1fr;}
+    .tone{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="brand">온담<span>WARM&nbsp;CONVERSATION</span></a>
+  <div class="nav-wrap">
+    <nav id="site-nav">
+      <ul>
+        <li><a href="profile.html" class="active">대표소개</a></li>
+        <li><a href="menu.html">메뉴</a></li>
+        <li><a href="gallery.html">갤러리</a></li>
+        <li><a href="hours.html">영업시간</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="subscribe.html">소식받기</a></li>
+      </ul>
+    </nav>
+    <button id="menu-toggle" class="menu-toggle" aria-label="메뉴 열기">☰</button>
+    <button id="theme-toggle" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+  </div>
+</header>
+
+<div class="hero">
+  <span class="section-label">ABOUT US</span>
+  <h1>온담을 함께 만든 두 사람</h1>
+  <p>투자와 법률, 두 개의 시선이 만나 한 잔의 편안한 대화가 되었습니다.</p>
+</div>
+
+<section id="profiles" class="reveal">
+  <div class="profiles">
+    <div class="profile-card">
+      <div class="avatar">代</div>
+      <div class="role">대표 · AICPA</div>
+      <h3>투자와 자산관리를 다뤄온 사람</h3>
+      <p>오랜 시간 투자와 자산관리를 취미이자 업으로 삼아온 대표는, AICPA(미국공인회계사) 자격을 취득하며 숫자와 전략에 전문성을 더했습니다. 시장의 흔들림 앞에서도 침착하게, 손님 각자의 상황에 맞는 구체적인 설계를 함께 고민합니다.</p>
+    </div>
+    <div class="profile-card">
+      <div class="avatar">談</div>
+      <div class="role">상속 · 법률 전문가</div>
+      <h3>사람의 이야기를 먼저 듣는 사람</h3>
+      <p>상속과 법률 분야를 다뤄온 아내는, 자산을 숫자가 아닌 한 사람의 삶과 관계로 바라봅니다. 투자 설계와 법률적 시야가 함께 맞물릴 때, 손님에게 더 온전한 조언을 전할 수 있다고 믿습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="synergy reveal">
+  <span class="section-label">WHY ONDAM</span>
+  <blockquote>모두가 아닌, 소수를 위한 자산상담.<br>한 사람의 이야기를 온전히 담습니다.</blockquote>
+  <p>진짜 부유함을 관리하는 일은 소수를 위한 섬세한 비즈니스라는 생각으로, 상담실이 아니라 편하게 머물다 갈 수 있는 카페를 택했습니다. 재테크·투자 책과 인문학·철학 책이 나란히 꽂힌 책장 사이에서, 손님이 자신의 이야기를 자연스럽게 풀어놓을 수 있는 곳을 지향합니다.</p>
+</section>
+
+<section class="tone reveal">
+  <p class="tone-quote">숫자보다, 사람의 마음을 먼저 살핍니다.</p>
+  <div class="tone-body">
+    <p>온담의 대화는 친구가 안부를 전하듯 다정하고 편안하게 이어집니다. 시장이 흔들릴 때에도 딱딱한 브리핑 대신, 걱정하고 있을 손님의 마음을 먼저 다독이는 것 — 그것이 온담이 지키고 싶은 태도입니다.</p>
+  </div>
+</section>
+
+<div class="cta">
+  <a href="menu.html">시그니처 상담 알아보기</a>
+</div>
+
+<footer>
+  <div class="footer-nav">
+    <a href="profile.html">대표소개</a>
+    <a href="menu.html">메뉴</a>
+    <a href="gallery.html">갤러리</a>
+    <a href="hours.html">영업시간</a>
+    <a href="faq.html">FAQ</a>
+    <a href="subscribe.html">소식받기</a>
+  </div>
+  <p>&copy; 2026 온담(溫談). All rights reserved.</p>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var saved = localStorage.getItem('ondam-theme');
+  if(saved === 'dark'){
+    root.setAttribute('data-theme','dark');
+    btn.textContent = '☀️';
+  }
+  btn.addEventListener('click', function(){
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    if(isDark){
+      root.removeAttribute('data-theme');
+      btn.textContent = '🌙';
+      localStorage.setItem('ondam-theme','light');
+    }else{
+      root.setAttribute('data-theme','dark');
+      btn.textContent = '☀️';
+      localStorage.setItem('ondam-theme','dark');
+    }
+  });
+
+  var nav = document.getElementById('site-nav');
+  var menuBtn = document.getElementById('menu-toggle');
+  menuBtn.addEventListener('click', function(){
+    var isOpen = nav.classList.toggle('open');
+    menuBtn.textContent = isOpen ? '✕' : '☰';
+  });
+  nav.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      nav.classList.remove('open');
+      menuBtn.textContent = '☰';
+    });
+  });
+
+  var revealEls = document.querySelectorAll('.reveal');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(function(el){ io.observe(el); });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>소식받기 | 온담(溫談)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'NostalgicGukhanbakOchungiWriterKim';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2607161334@griunxhangeulochungikim-regular/griunxhangeulochungikim-regular/GriunXHangeulOCHUNGIKIM-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+  :root{
+    --ivory:#f7f4ee;
+    --ivory-soft:#fbf9f5;
+    --navy:#20293a;
+    --navy-soft:#4a5568;
+    --gold:#b08a4e;
+    --gold-soft:#d8c39f;
+    --line:#e4ddce;
+    --header-bg:rgba(247,244,238,0.9);
+  }
+  :root[data-theme="dark"]{
+    --ivory:#12151c;
+    --ivory-soft:#1a1f29;
+    --navy:#eef0f4;
+    --navy-soft:#a3abbd;
+    --gold:#d8ad6d;
+    --gold-soft:#6b5636;
+    --line:#2a3040;
+    --header-bg:rgba(18,21,28,0.85);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    background:var(--ivory);
+    color:var(--navy);
+    line-height:1.8;
+    letter-spacing:-0.01em;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  h1,h2,h3,.brand{font-family:'Noto Serif KR', serif;}
+  a{color:inherit;text-decoration:none;}
+
+  header{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw;
+    background:var(--header-bg);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    transition:background-color .3s ease, border-color .3s ease;
+  }
+  .brand{font-size:1.3rem; font-weight:600; color:var(--navy); letter-spacing:0.04em;}
+  .brand span{
+    display:block; font-family:'Noto Sans KR', sans-serif;
+    font-size:0.62rem; font-weight:400; letter-spacing:0.28em;
+    color:var(--gold); margin-top:2px;
+  }
+  .nav-wrap{display:flex; align-items:center; gap:12px;}
+  .theme-toggle, .menu-toggle{
+    background:none;
+    border:1px solid var(--line);
+    border-radius:50%;
+    width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.05rem;
+    cursor:pointer;
+    line-height:1;
+    transition:transform .2s ease, border-color .3s ease;
+  }
+  .theme-toggle:hover, .menu-toggle:hover{transform:scale(1.08); border-color:var(--gold);}
+  .menu-toggle{display:none;}
+  nav ul{display:flex; gap:28px; list-style:none;}
+  nav a{position:relative; font-size:0.85rem; color:var(--navy-soft); transition:color .2s;}
+  nav a::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:-6px;
+    width:100%;
+    height:1px;
+    background:var(--gold);
+    transform:scaleX(0);
+    transform-origin:right;
+    transition:transform .3s ease;
+  }
+  nav a:hover, nav a.active{color:var(--gold);}
+  nav a:hover::after, nav a.active::after{
+    transform-origin:left;
+    transform:scaleX(1);
+  }
+
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:0.82rem;
+    color:var(--navy-soft);
+    margin-bottom:20px;
+    transition:color .2s;
+  }
+  .back-link:hover{color:var(--gold);}
+
+  .hero{
+    text-align:center;
+    padding:90px 6vw 60px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(176,138,78,0.08), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(176,138,78,0.06), transparent 45%),
+      var(--ivory-soft);
+  }
+  .hero .back-link{justify-content:center;}
+  .hero .section-label{
+    display:inline-block; font-size:0.72rem; letter-spacing:0.3em;
+    color:var(--gold); margin-bottom:16px; font-weight:500;
+  }
+  .hero h1{font-size:clamp(2.2rem, 5vw, 3.2rem); font-weight:700; margin-bottom:16px;}
+  .hero p{max-width:520px; margin:0 auto; color:var(--navy-soft); font-size:1.02rem;}
+
+  section{padding:80px 6vw; max-width:1080px; margin:0 auto;}
+  .section-label{
+    display:inline-block; font-size:0.72rem; letter-spacing:0.3em;
+    color:var(--gold); margin-bottom:16px; font-weight:500;
+  }
+  .section-title{
+    font-size:clamp(1.5rem, 3vw, 2rem);
+    font-weight:600;
+    margin-bottom:40px;
+    color:var(--navy);
+    text-align:center;
+  }
+
+  /* News type cards */
+  .news-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:28px;
+  }
+  .news-card{
+    background:var(--ivory-soft);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:36px 28px;
+    text-align:center;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .news-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 16px 30px -18px rgba(32,41,58,0.35);
+  }
+  .news-mark{
+    font-family:'Noto Serif KR', serif;
+    font-size:1.6rem;
+    color:var(--gold);
+    margin-bottom:16px;
+  }
+  .news-card h3{font-size:1.1rem; font-weight:600; margin-bottom:10px; color:var(--navy);}
+  .news-card p{font-size:0.88rem; color:var(--navy-soft);}
+
+  /* Sample message */
+  .sample-wrap{padding-top:0;}
+  .sample-note{
+    max-width:640px;
+    margin:0 auto;
+    background:var(--navy);
+    color:var(--ivory);
+    border-radius:6px;
+    padding:48px 44px;
+    text-align:center;
+  }
+  .sample-note .section-label{color:var(--gold-soft); margin-bottom:20px;}
+  .sample-note blockquote{
+    font-family:'NostalgicGukhanbakOchungiWriterKim', 'Noto Serif KR', serif;
+    font-size:1.5rem;
+    line-height:1.7;
+    color:var(--ivory);
+    margin-bottom:16px;
+  }
+  .sample-note .signoff{font-size:0.8rem; color:#c9cfda;}
+
+  /* Subscribe form */
+  .subscribe-wrap{padding-top:0;}
+  .subscribe-card{
+    max-width:460px;
+    margin:0 auto;
+    background:var(--ivory-soft);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:48px 40px;
+  }
+  .form-group{margin-bottom:20px;}
+  .form-group label{
+    display:block;
+    font-size:0.75rem;
+    letter-spacing:0.12em;
+    color:var(--gold);
+    font-weight:500;
+    margin-bottom:8px;
+  }
+  .form-group input{
+    width:100%;
+    padding:14px 16px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--ivory);
+    color:var(--navy);
+    font-family:inherit;
+    font-size:0.95rem;
+    transition:border-color .2s;
+  }
+  .form-group input:focus{outline:none; border-color:var(--gold);}
+  .form-check{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin:22px 0;
+  }
+  .form-check input[type="checkbox"]{
+    flex-shrink:0;
+    width:17px; height:17px;
+    margin-top:2px;
+    accent-color:var(--gold);
+    cursor:pointer;
+  }
+  .form-check label{
+    font-size:0.8rem;
+    line-height:1.6;
+    color:var(--navy-soft);
+    cursor:pointer;
+  }
+  .submit-btn{
+    width:100%;
+    padding:16px;
+    margin-top:8px;
+    background:var(--navy);
+    color:var(--ivory);
+    border:none;
+    border-radius:999px;
+    font-size:0.95rem;
+    font-weight:600;
+    font-family:inherit;
+    cursor:pointer;
+    transition:opacity .2s, transform .2s;
+  }
+  .submit-btn:hover:not(:disabled){opacity:0.88; transform:translateY(-2px);}
+  .submit-btn:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  .form-note{
+    margin-top:16px;
+    font-size:0.76rem;
+    color:var(--navy-soft);
+    text-align:center;
+  }
+
+  .subscribe-card.completed{
+    padding:64px 44px;
+    border-color:var(--gold);
+    transition:padding .4s ease, border-color .4s ease;
+  }
+  .thanks-panel{
+    text-align:center;
+    display:none;
+    opacity:0;
+    transform:translateY(12px);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .thanks-panel.visible{
+    display:block;
+    opacity:1;
+    transform:translateY(0);
+  }
+  .thanks-mark{
+    font-family:'Noto Serif KR', serif;
+    font-size:1.8rem;
+    color:var(--gold);
+    margin-bottom:18px;
+    transition:font-size .4s ease;
+  }
+  .subscribe-card.completed .thanks-mark{font-size:2.8rem;}
+  .thanks-panel h3{font-size:1.25rem; margin-bottom:16px; color:var(--navy); transition:font-size .4s ease;}
+  .subscribe-card.completed .thanks-panel h3{font-size:1.6rem;}
+  .thanks-panel p{
+    font-size:0.95rem;
+    color:var(--navy-soft);
+    margin-bottom:8px;
+  }
+  .thanks-panel .signoff{
+    margin-top:18px;
+    font-family:'Noto Serif KR', serif;
+    font-size:0.88rem;
+    color:var(--gold);
+  }
+
+  footer{
+    text-align:center;
+    padding:50px 6vw 40px;
+    font-size:0.8rem;
+    color:var(--navy-soft);
+    border-top:1px solid var(--line);
+  }
+  .footer-nav{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:24px;
+    margin-bottom:18px;
+  }
+  .footer-nav a{
+    font-size:0.82rem;
+    color:var(--navy-soft);
+    transition:color .2s;
+  }
+  .footer-nav a:hover{color:var(--gold);}
+
+  /* Scroll reveal */
+  .reveal{
+    opacity:0;
+    transform:translateY(32px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (max-width:760px){
+    .menu-toggle{display:flex;}
+    nav{
+      position:absolute;
+      top:100%; left:0; right:0;
+      background:var(--header-bg);
+      backdrop-filter:blur(6px);
+      border-bottom:1px solid var(--line);
+      max-height:0;
+      overflow-y:auto;
+      transition:max-height .3s ease;
+    }
+    nav.open{max-height:70vh;}
+    nav ul{flex-direction:column; gap:0; padding:8px 6vw 20px;}
+    nav ul li{padding:12px 0; border-bottom:1px solid var(--line);}
+    nav ul li:last-child{border-bottom:none;}
+    .news-grid{grid-template-columns:1fr;}
+    .sample-note, .subscribe-card{padding:36px 26px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="brand">온담<span>WARM&nbsp;CONVERSATION</span></a>
+  <div class="nav-wrap">
+    <nav id="site-nav">
+      <ul>
+        <li><a href="profile.html">대표소개</a></li>
+        <li><a href="menu.html">메뉴</a></li>
+        <li><a href="gallery.html">갤러리</a></li>
+        <li><a href="hours.html">영업시간</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="subscribe.html" class="active">소식받기</a></li>
+      </ul>
+    </nav>
+    <button id="menu-toggle" class="menu-toggle" aria-label="메뉴 열기">☰</button>
+    <button id="theme-toggle" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+  </div>
+</header>
+
+<div class="hero">
+  <a href="index.html" class="back-link">← 첫 화면으로</a>
+  <span class="section-label">SUBSCRIBE</span>
+  <h1>소식받기</h1>
+  <p>시장이 흔들릴 때도, 새로운 소식이 있을 때도 — 온담이 먼저 안부를 전합니다.</p>
+</div>
+
+<section class="reveal">
+  <span class="section-label" style="display:block; text-align:center;">WHAT WE SEND</span>
+  <h2 class="section-title">이런 소식을 보내드려요</h2>
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-mark">新</div>
+      <h3>신메뉴 소식</h3>
+      <p>새로운 시그니처 메뉴가 나올 때 가장 먼저 알려드립니다.</p>
+    </div>
+    <div class="news-card">
+      <div class="news-mark">學</div>
+      <h3>클래스 소식</h3>
+      <p>투자와 자산관리에 관한 편안한 대화 모임, 작은 클래스 소식을 전합니다.</p>
+    </div>
+    <div class="news-card">
+      <div class="news-mark">談</div>
+      <h3>이벤트 소식</h3>
+      <p>시즌 메뉴와 소소한 이벤트, 특별한 자리 소식을 전합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="reveal sample-wrap">
+  <div class="sample-note">
+    <span class="section-label">A MESSAGE FROM US</span>
+    <blockquote>"시장이 좋지 않습니다.<br>걱정 마십시오, 시장의 변동성에 대비하도록 제가 돕겠습니다."</blockquote>
+    <p class="signoff">— 시황이 흔들릴 때, 온담이 먼저 전하는 안부입니다</p>
+  </div>
+</section>
+
+<section class="reveal subscribe-wrap">
+  <div class="subscribe-card" id="subscribe-card">
+    <form id="subscribe-form"
+          action="https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse"
+          method="POST" target="hidden_iframe_subscribe">
+      <div class="form-group">
+        <label for="sub-name">이름</label>
+        <input type="text" id="sub-name" name="entry.YOUR_NAME_ENTRY_ID" placeholder="홍길동" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="sub-email">이메일</label>
+        <input type="email" id="sub-email" name="entry.YOUR_EMAIL_ENTRY_ID" placeholder="hello@example.com" autocomplete="email" required>
+      </div>
+      <div class="form-check">
+        <input type="checkbox" id="sub-consent">
+        <label for="sub-consent">개인정보(이름, 이메일) 수집 및 이용에 동의합니다. 수집한 정보는 소식 안내 목적으로만 사용됩니다.</label>
+      </div>
+      <button type="submit" class="submit-btn" id="sub-submit-btn" disabled>소식 받기 신청</button>
+      <p class="form-note">신청하신 이메일은 온담의 소식을 전하는 용도로만 사용됩니다.</p>
+    </form>
+
+    <div class="thanks-panel" id="thanks-panel">
+      <div class="thanks-mark">溫</div>
+      <h3 id="thanks-greeting">반가워요, 앞으로 잘 부탁드려요.</h3>
+      <p>새로운 소식이 있을 때도, 시장이 흔들려 마음이 편치 않으실 때도 — 친구처럼 편하게 안부를 전할게요.</p>
+      <p>번거로우시면 언제든 구독을 그만두셔도 괜찮습니다. 그래도 종종 얼굴 보여주세요.</p>
+      <div class="signoff">— 온담 드림</div>
+    </div>
+  </div>
+  <iframe name="hidden_iframe_subscribe" id="hidden_iframe_subscribe" style="display:none;"></iframe>
+</section>
+
+<footer>
+  <div class="footer-nav">
+    <a href="profile.html">대표소개</a>
+    <a href="menu.html">메뉴</a>
+    <a href="gallery.html">갤러리</a>
+    <a href="hours.html">영업시간</a>
+    <a href="faq.html">FAQ</a>
+    <a href="subscribe.html">소식받기</a>
+  </div>
+  <p>&copy; 2026 온담(溫談). All rights reserved.</p>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var saved = localStorage.getItem('ondam-theme');
+  if(saved === 'dark'){
+    root.setAttribute('data-theme','dark');
+    btn.textContent = '☀️';
+  }
+  btn.addEventListener('click', function(){
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    if(isDark){
+      root.removeAttribute('data-theme');
+      btn.textContent = '🌙';
+      localStorage.setItem('ondam-theme','light');
+    }else{
+      root.setAttribute('data-theme','dark');
+      btn.textContent = '☀️';
+      localStorage.setItem('ondam-theme','dark');
+    }
+  });
+
+  var nav = document.getElementById('site-nav');
+  var menuBtn = document.getElementById('menu-toggle');
+  menuBtn.addEventListener('click', function(){
+    var isOpen = nav.classList.toggle('open');
+    menuBtn.textContent = isOpen ? '✕' : '☰';
+  });
+  nav.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      nav.classList.remove('open');
+      menuBtn.textContent = '☰';
+    });
+  });
+
+  var revealEls = document.querySelectorAll('.reveal');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(function(el){ io.observe(el); });
+
+  function fireConfetti(){
+    var canvas = document.createElement('canvas');
+    canvas.style.position = 'fixed';
+    canvas.style.inset = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '9999';
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    var colors = ['#b08a4e', '#d8c39f', '#20293a', '#f7f4ee', '#8a94a6'];
+    var pieces = [];
+    for(var i = 0; i < 130; i++){
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 2 + Math.random() * 3,
+        speedX: -1.5 + Math.random() * 3,
+        rotation: Math.random() * 360,
+        rotationSpeed: -6 + Math.random() * 12,
+        opacity: 1
+      });
+    }
+
+    var start = Date.now();
+    var duration = 2600;
+
+    function frame(){
+      var elapsed = Date.now() - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(function(p){
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.rotation += p.rotationSpeed;
+        if(elapsed > duration * 0.6){
+          p.opacity = Math.max(0, 1 - (elapsed - duration * 0.6) / (duration * 0.4));
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation * Math.PI / 180);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if(elapsed < duration){
+        requestAnimationFrame(frame);
+      }else{
+        document.body.removeChild(canvas);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  var form = document.getElementById('subscribe-form');
+  var iframe = document.getElementById('hidden_iframe_subscribe');
+  var card = document.getElementById('subscribe-card');
+  var thanksPanel = document.getElementById('thanks-panel');
+  var thanksGreeting = document.getElementById('thanks-greeting');
+  var consent = document.getElementById('sub-consent');
+  var submitBtn = document.getElementById('sub-submit-btn');
+  var submitted = false;
+  var pendingName = '';
+
+  consent.addEventListener('change', function(){
+    submitBtn.disabled = !consent.checked;
+  });
+
+  form.addEventListener('submit', function(){
+    pendingName = document.getElementById('sub-name').value.trim();
+    submitted = true;
+    // form submits natively to the hidden iframe (Google Form POST)
+  });
+
+  iframe.addEventListener('load', function(){
+    if(!submitted) return;
+    thanksGreeting.textContent = pendingName
+      ? pendingName + '님, 반가워요. 앞으로 잘 부탁드려요.'
+      : '반가워요, 앞으로 잘 부탁드려요.';
+    form.style.display = 'none';
+    card.classList.add('completed');
+    thanksPanel.classList.add('visible');
+    fireConfetti();
+  });
+})();
+</script>
+
+</body>
+</html>

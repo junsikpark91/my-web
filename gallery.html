@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>갤러리 | 온담(溫談)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#f7f4ee;
+    --ivory-soft:#fbf9f5;
+    --navy:#20293a;
+    --navy-soft:#4a5568;
+    --gold:#b08a4e;
+    --gold-soft:#d8c39f;
+    --line:#e4ddce;
+    --header-bg:rgba(247,244,238,0.9);
+  }
+  :root[data-theme="dark"]{
+    --ivory:#12151c;
+    --ivory-soft:#1a1f29;
+    --navy:#eef0f4;
+    --navy-soft:#a3abbd;
+    --gold:#d8ad6d;
+    --gold-soft:#6b5636;
+    --line:#2a3040;
+    --header-bg:rgba(18,21,28,0.85);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    background:var(--ivory);
+    color:var(--navy);
+    line-height:1.8;
+    letter-spacing:-0.01em;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  h1,h2,h3,.brand{font-family:'Noto Serif KR', serif;}
+  a{color:inherit;text-decoration:none;}
+
+  header{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw;
+    background:var(--header-bg);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    transition:background-color .3s ease, border-color .3s ease;
+  }
+  .brand{font-size:1.3rem; font-weight:600; color:var(--navy); letter-spacing:0.04em;}
+  .brand span{
+    display:block; font-family:'Noto Sans KR', sans-serif;
+    font-size:0.62rem; font-weight:400; letter-spacing:0.28em;
+    color:var(--gold); margin-top:2px;
+  }
+  .nav-wrap{display:flex; align-items:center; gap:12px;}
+  .theme-toggle, .menu-toggle{
+    background:none;
+    border:1px solid var(--line);
+    border-radius:50%;
+    width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.05rem;
+    cursor:pointer;
+    line-height:1;
+    transition:transform .2s ease, border-color .3s ease;
+  }
+  .theme-toggle:hover, .menu-toggle:hover{transform:scale(1.08); border-color:var(--gold);}
+  .menu-toggle{display:none;}
+  nav ul{display:flex; gap:32px; list-style:none;}
+  nav a{position:relative; font-size:0.85rem; color:var(--navy-soft); transition:color .2s;}
+  nav a::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:-6px;
+    width:100%;
+    height:1px;
+    background:var(--gold);
+    transform:scaleX(0);
+    transform-origin:right;
+    transition:transform .3s ease;
+  }
+  nav a:hover, nav a.active{color:var(--gold);}
+  nav a:hover::after, nav a.active::after{
+    transform-origin:left;
+    transform:scaleX(1);
+  }
+
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:0.82rem;
+    color:var(--navy-soft);
+    margin-bottom:20px;
+    transition:color .2s;
+  }
+  .back-link:hover{color:var(--gold);}
+
+  .hero{
+    text-align:center;
+    padding:90px 6vw 60px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(176,138,78,0.08), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(176,138,78,0.06), transparent 45%),
+      var(--ivory-soft);
+  }
+  .hero .back-link{justify-content:center;}
+  .hero .section-label{
+    display:inline-block; font-size:0.72rem; letter-spacing:0.3em;
+    color:var(--gold); margin-bottom:16px; font-weight:500;
+  }
+  .hero h1{font-size:clamp(2.2rem, 5vw, 3.2rem); font-weight:700; margin-bottom:16px;}
+  .hero p{max-width:520px; margin:0 auto; color:var(--navy-soft); font-size:1.02rem;}
+  .hero .note{
+    display:block;
+    margin-top:14px;
+    font-size:0.78rem;
+    color:var(--navy-soft);
+    opacity:0.75;
+    font-style:italic;
+  }
+
+  section{padding:80px 6vw 100px; max-width:1000px; margin:0 auto;}
+
+  /* Gallery carousel */
+  .carousel{position:relative;}
+  .carousel-track{
+    display:flex;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    scroll-behavior:smooth;
+    scrollbar-width:none;
+    border-radius:6px;
+  }
+  .carousel-track::-webkit-scrollbar{display:none;}
+  .carousel-slide{
+    position:relative;
+    flex:0 0 100%;
+    scroll-snap-align:center;
+    aspect-ratio:16/9;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:6px;
+  }
+  .gallery-media{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Noto Serif KR', serif;
+    font-size:1.4rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,0.88);
+    transition:transform .6s ease;
+  }
+  .carousel-slide:hover .gallery-media{transform:scale(1.06);}
+  .slide-index{
+    position:absolute; top:18px; left:18px;
+    font-family:'Noto Serif KR', serif;
+    font-size:0.76rem;
+    letter-spacing:0.12em;
+    color:rgba(255,255,255,0.9);
+    background:rgba(12,15,20,0.35);
+    padding:6px 14px;
+    border-radius:999px;
+    backdrop-filter:blur(4px);
+  }
+  .gallery-caption{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:26px 30px;
+    background:linear-gradient(to top, rgba(12,15,20,0.8), transparent);
+    color:#f7f4ee;
+  }
+  .gallery-caption h3{
+    font-family:'Noto Serif KR', serif;
+    font-size:1.3rem;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .gallery-caption p{
+    font-size:0.85rem;
+    color:#d8c39f;
+    letter-spacing:0.02em;
+  }
+  .carousel-btn{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:44px; height:44px;
+    border-radius:50%;
+    background:var(--header-bg);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem;
+    color:var(--navy);
+    cursor:pointer;
+    z-index:5;
+    backdrop-filter:blur(6px);
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .carousel-btn:hover{border-color:var(--gold); transform:translateY(-50%) scale(1.08);}
+  .carousel-btn.prev{left:14px;}
+  .carousel-btn.next{right:14px;}
+  .carousel-dots{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:24px;
+  }
+  .carousel-dot{
+    width:8px; height:8px;
+    border-radius:50%;
+    background:var(--line);
+    border:none;
+    padding:0;
+    cursor:pointer;
+    transition:background-color .2s ease, transform .2s ease;
+  }
+  .carousel-dot.active{background:var(--gold); transform:scale(1.35);}
+
+  footer{
+    text-align:center;
+    padding:50px 6vw 40px;
+    font-size:0.8rem;
+    color:var(--navy-soft);
+    border-top:1px solid var(--line);
+  }
+  .footer-nav{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:24px;
+    margin-bottom:18px;
+  }
+  .footer-nav a{
+    font-size:0.82rem;
+    color:var(--navy-soft);
+    transition:color .2s;
+  }
+  .footer-nav a:hover{color:var(--gold);}
+
+  /* Scroll reveal */
+  .reveal{
+    opacity:0;
+    transform:translateY(32px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (max-width:760px){
+    .menu-toggle{display:flex;}
+    nav{
+      position:absolute;
+      top:100%; left:0; right:0;
+      background:var(--header-bg);
+      backdrop-filter:blur(6px);
+      border-bottom:1px solid var(--line);
+      max-height:0;
+      overflow-y:auto;
+      transition:max-height .3s ease;
+    }
+    nav.open{max-height:70vh;}
+    nav ul{flex-direction:column; gap:0; padding:8px 6vw 20px;}
+    nav ul li{padding:12px 0; border-bottom:1px solid var(--line);}
+    nav ul li:last-child{border-bottom:none;}
+    .carousel-slide{aspect-ratio:4/3;}
+    .carousel-btn{width:38px; height:38px; font-size:1.1rem;}
+    .gallery-caption{padding:20px 22px;}
+    .gallery-caption h3{font-size:1.1rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="brand">온담<span>WARM&nbsp;CONVERSATION</span></a>
+  <div class="nav-wrap">
+    <nav id="site-nav">
+      <ul>
+        <li><a href="profile.html">대표소개</a></li>
+        <li><a href="menu.html">메뉴</a></li>
+        <li><a href="gallery.html" class="active">갤러리</a></li>
+        <li><a href="hours.html">영업시간</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="subscribe.html">소식받기</a></li>
+      </ul>
+    </nav>
+    <button id="menu-toggle" class="menu-toggle" aria-label="메뉴 열기">☰</button>
+    <button id="theme-toggle" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+  </div>
+</header>
+
+<div class="hero">
+  <a href="index.html" class="back-link">← 첫 화면으로</a>
+  <span class="section-label">GALLERY</span>
+  <h1>갤러리</h1>
+  <p>바 카운터와 책장, 그리고 대화를 닮은 메뉴까지 — 온담의 공간을 담았습니다.</p>
+  <span class="note">* 실제 공간·메뉴 사진은 촬영 후 순차적으로 교체될 예정입니다</span>
+</div>
+
+<section class="reveal">
+  <div class="carousel">
+    <button id="carousel-prev" class="carousel-btn prev" aria-label="이전 사진">‹</button>
+    <div class="carousel-track" id="gallery-track">
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#20293a,#4a5568);">COUNTER</div>
+        <div class="slide-index">01 / 08</div>
+        <div class="gallery-caption">
+          <h3>바 카운터</h3>
+          <p>공간의 중심을 잡는 자리</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#4a5568,#20293a);">LIBRARY</div>
+        <div class="slide-index">02 / 08</div>
+        <div class="gallery-caption">
+          <h3>오픈형 서가</h3>
+          <p>투자서와 인문학책이 나란히</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#b08a4e,#d8c39f);">LATTE</div>
+        <div class="slide-index">03 / 08</div>
+        <div class="gallery-caption">
+          <h3>온담 라떼</h3>
+          <p>시그니처 메뉴</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#d8c39f,#b08a4e);">SCONE</div>
+        <div class="slide-index">04 / 08</div>
+        <div class="gallery-caption">
+          <h3>무화과 크림치즈 스콘</h3>
+          <p>책장 옆 작은 디저트</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#20293a,#b08a4e);">PRIVATE ROOM</div>
+        <div class="slide-index">05 / 08</div>
+        <div class="gallery-caption">
+          <h3>2층 프라이빗 룸</h3>
+          <p>깊은 이야기를 위한 자리</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#8a94a6,#f7f4ee); color:rgba(32,41,58,0.75);">INTERIOR</div>
+        <div class="slide-index">06 / 08</div>
+        <div class="gallery-caption">
+          <h3>화이트톤 인테리어</h3>
+          <p>시원하고 상쾌한 공간</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#4a5568,#b08a4e);">CONSULTING</div>
+        <div class="slide-index">07 / 08</div>
+        <div class="gallery-caption">
+          <h3>시그니처 상담</h3>
+          <p>온담의 첫 대화</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <div class="gallery-media" style="background:linear-gradient(135deg,#20293a,#8a94a6);">JAZZ</div>
+        <div class="slide-index">08 / 08</div>
+        <div class="gallery-caption">
+          <h3>조용한 재즈</h3>
+          <p>공간을 채우는 잔잔한 선율</p>
+        </div>
+      </div>
+    </div>
+    <button id="carousel-next" class="carousel-btn next" aria-label="다음 사진">›</button>
+  </div>
+  <div class="carousel-dots" id="gallery-dots"></div>
+</section>
+
+<footer>
+  <div class="footer-nav">
+    <a href="profile.html">대표소개</a>
+    <a href="menu.html">메뉴</a>
+    <a href="gallery.html">갤러리</a>
+    <a href="hours.html">영업시간</a>
+    <a href="faq.html">FAQ</a>
+    <a href="subscribe.html">소식받기</a>
+  </div>
+  <p>&copy; 2026 온담(溫談). All rights reserved.</p>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var saved = localStorage.getItem('ondam-theme');
+  if(saved === 'dark'){
+    root.setAttribute('data-theme','dark');
+    btn.textContent = '☀️';
+  }
+  btn.addEventListener('click', function(){
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    if(isDark){
+      root.removeAttribute('data-theme');
+      btn.textContent = '🌙';
+      localStorage.setItem('ondam-theme','light');
+    }else{
+      root.setAttribute('data-theme','dark');
+      btn.textContent = '☀️';
+      localStorage.setItem('ondam-theme','dark');
+    }
+  });
+
+  var nav = document.getElementById('site-nav');
+  var menuBtn = document.getElementById('menu-toggle');
+  menuBtn.addEventListener('click', function(){
+    var isOpen = nav.classList.toggle('open');
+    menuBtn.textContent = isOpen ? '✕' : '☰';
+  });
+  nav.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      nav.classList.remove('open');
+      menuBtn.textContent = '☰';
+    });
+  });
+
+  var revealEls = document.querySelectorAll('.reveal');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(function(el){ io.observe(el); });
+
+  var track = document.getElementById('gallery-track');
+  var slides = Array.prototype.slice.call(track.children);
+  var dotsWrap = document.getElementById('gallery-dots');
+  var dots = slides.map(function(_, i){
+    var dot = document.createElement('button');
+    dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', '슬라이드 ' + (i + 1));
+    dot.addEventListener('click', function(){ goToSlide(i); });
+    dotsWrap.appendChild(dot);
+    return dot;
+  });
+
+  function goToSlide(i){
+    track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior:'smooth' });
+  }
+  function currentIndex(){
+    return dots.findIndex(function(d){ return d.classList.contains('active'); });
+  }
+
+  document.getElementById('carousel-prev').addEventListener('click', function(){
+    goToSlide(Math.max(0, currentIndex() - 1));
+  });
+  document.getElementById('carousel-next').addEventListener('click', function(){
+    goToSlide(Math.min(slides.length - 1, currentIndex() + 1));
+  });
+
+  var carouselIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting && entry.intersectionRatio > 0.6){
+        var idx = slides.indexOf(entry.target);
+        dots.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
+      }
+    });
+  }, { root: track, threshold: [0.6] });
+  slides.forEach(function(s){ carouselIO.observe(s); });
+})();
+</script>
+
+</body>
+</html>

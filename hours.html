@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영업시간 | 온담(溫談)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#f7f4ee;
+    --ivory-soft:#fbf9f5;
+    --navy:#20293a;
+    --navy-soft:#4a5568;
+    --gold:#b08a4e;
+    --gold-soft:#d8c39f;
+    --line:#e4ddce;
+    --header-bg:rgba(247,244,238,0.9);
+  }
+  :root[data-theme="dark"]{
+    --ivory:#12151c;
+    --ivory-soft:#1a1f29;
+    --navy:#eef0f4;
+    --navy-soft:#a3abbd;
+    --gold:#d8ad6d;
+    --gold-soft:#6b5636;
+    --line:#2a3040;
+    --header-bg:rgba(18,21,28,0.85);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    background:var(--ivory);
+    color:var(--navy);
+    line-height:1.8;
+    letter-spacing:-0.01em;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  h1,h2,h3,.brand{font-family:'Noto Serif KR', serif;}
+  a{color:inherit;text-decoration:none;}
+
+  header{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw;
+    background:var(--header-bg);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    transition:background-color .3s ease, border-color .3s ease;
+  }
+  .brand{font-size:1.3rem; font-weight:600; color:var(--navy); letter-spacing:0.04em;}
+  .brand span{
+    display:block; font-family:'Noto Sans KR', sans-serif;
+    font-size:0.62rem; font-weight:400; letter-spacing:0.28em;
+    color:var(--gold); margin-top:2px;
+  }
+  .nav-wrap{display:flex; align-items:center; gap:12px;}
+  .theme-toggle, .menu-toggle{
+    background:none;
+    border:1px solid var(--line);
+    border-radius:50%;
+    width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.05rem;
+    cursor:pointer;
+    line-height:1;
+    transition:transform .2s ease, border-color .3s ease;
+  }
+  .theme-toggle:hover, .menu-toggle:hover{transform:scale(1.08); border-color:var(--gold);}
+  .menu-toggle{display:none;}
+  nav ul{display:flex; gap:32px; list-style:none;}
+  nav a{position:relative; font-size:0.85rem; color:var(--navy-soft); transition:color .2s;}
+  nav a::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:-6px;
+    width:100%;
+    height:1px;
+    background:var(--gold);
+    transform:scaleX(0);
+    transform-origin:right;
+    transition:transform .3s ease;
+  }
+  nav a:hover, nav a.active{color:var(--gold);}
+  nav a:hover::after, nav a.active::after{
+    transform-origin:left;
+    transform:scaleX(1);
+  }
+
+  .hero{
+    text-align:center;
+    padding:110px 6vw 70px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(176,138,78,0.08), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(176,138,78,0.06), transparent 45%),
+      var(--ivory-soft);
+  }
+  .hero .section-label{
+    display:inline-block; font-size:0.72rem; letter-spacing:0.3em;
+    color:var(--gold); margin-bottom:16px; font-weight:500;
+  }
+  .hero h1{font-size:clamp(2.2rem, 5vw, 3.2rem); font-weight:700; margin-bottom:16px;}
+  .hero p{max-width:520px; margin:0 auto; color:var(--navy-soft); font-size:1.02rem;}
+
+  section{padding:0 6vw 100px; max-width:1080px; margin:0 auto;}
+  .section-label{
+    display:inline-block; font-size:0.72rem; letter-spacing:0.3em;
+    color:var(--gold); margin-bottom:16px; font-weight:500;
+  }
+
+  .hours-box{
+    background:var(--navy);
+    color:var(--ivory);
+    border-radius:4px;
+    padding:60px 8vw;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    align-items:center;
+    margin-bottom:60px;
+  }
+  .hours-box h2{color:var(--ivory); font-size:1.8rem; margin-bottom:18px;}
+  .hours-box p{color:#c9cfda; font-size:0.95rem;}
+  .hours-table{border-top:1px solid rgba(255,255,255,0.15);}
+  .hours-row{
+    display:flex; justify-content:space-between;
+    padding:16px 0;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+    font-size:0.95rem;
+  }
+  .hours-row .day{color:var(--gold-soft); font-weight:500;}
+  .hours-note{margin-top:16px; font-size:0.82rem; color:#9aa3b3;}
+
+  .contact-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:20px;
+  }
+  .contact-card{
+    background:var(--ivory-soft);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px 30px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .contact-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 16px 30px -18px rgba(32,41,58,0.35);
+  }
+  .contact-card .label{
+    font-size:0.72rem; letter-spacing:0.2em;
+    color:var(--gold); font-weight:500; margin-bottom:10px;
+  }
+  .contact-card .value{font-size:1rem; color:var(--navy); font-weight:500;}
+
+  footer{
+    text-align:center;
+    padding:50px 6vw 40px;
+    font-size:0.8rem;
+    color:var(--navy-soft);
+    border-top:1px solid var(--line);
+  }
+  .footer-nav{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:24px;
+    margin-bottom:18px;
+  }
+  .footer-nav a{
+    font-size:0.82rem;
+    color:var(--navy-soft);
+    transition:color .2s;
+  }
+  .footer-nav a:hover{color:var(--gold);}
+
+  /* Scroll reveal */
+  .reveal{
+    opacity:0;
+    transform:translateY(32px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (max-width:760px){
+    .menu-toggle{display:flex;}
+    nav{
+      position:absolute;
+      top:100%; left:0; right:0;
+      background:var(--header-bg);
+      backdrop-filter:blur(6px);
+      border-bottom:1px solid var(--line);
+      max-height:0;
+      overflow-y:auto;
+      transition:max-height .3s ease;
+    }
+    nav.open{max-height:70vh;}
+    nav ul{flex-direction:column; gap:0; padding:8px 6vw 20px;}
+    nav ul li{padding:12px 0; border-bottom:1px solid var(--line);}
+    nav ul li:last-child{border-bottom:none;}
+    .hours-box{grid-template-columns:1fr;}
+    .contact-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="brand">온담<span>WARM&nbsp;CONVERSATION</span></a>
+  <div class="nav-wrap">
+    <nav id="site-nav">
+      <ul>
+        <li><a href="profile.html">대표소개</a></li>
+        <li><a href="menu.html">메뉴</a></li>
+        <li><a href="gallery.html">갤러리</a></li>
+        <li><a href="hours.html" class="active">영업시간</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="subscribe.html">소식받기</a></li>
+      </ul>
+    </nav>
+    <button id="menu-toggle" class="menu-toggle" aria-label="메뉴 열기">☰</button>
+    <button id="theme-toggle" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+  </div>
+</header>
+
+<div class="hero">
+  <span class="section-label">VISIT</span>
+  <h1>영업시간 &amp; 연락처</h1>
+  <p>편하게 문의 주시면, 온담에서의 첫 대화 자리를 마련해 드립니다.</p>
+</div>
+
+<section class="reveal">
+  <div class="hours-box">
+    <div>
+      <span class="section-label" style="color:var(--gold-soft);">HOURS</span>
+      <h2>영업시간</h2>
+      <p>상담은 예약제로 운영되며, 편하게 문의 주시면 자리를 마련해 드립니다.</p>
+    </div>
+    <div class="hours-table">
+      <div class="hours-row"><span class="day">화 – 토</span><span>11:00 – 20:00</span></div>
+      <div class="hours-row"><span class="day">월 · 일</span><span>휴무</span></div>
+      <div class="hours-note">상담은 예약제로 진행됩니다</div>
+    </div>
+  </div>
+
+  <span class="section-label">CONTACT</span>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="label">전화</div>
+      <div class="value">02-1234-5678</div>
+    </div>
+    <div class="contact-card">
+      <div class="label">이메일</div>
+      <div class="value">hello@ondam-wealth.kr</div>
+    </div>
+    <div class="contact-card">
+      <div class="label">인스타그램</div>
+      <div class="value">@ondam.wealth</div>
+    </div>
+    <div class="contact-card">
+      <div class="label">온라인 상담</div>
+      <div class="value">홈페이지 우측 하단 채팅 버튼</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-nav">
+    <a href="profile.html">대표소개</a>
+    <a href="menu.html">메뉴</a>
+    <a href="gallery.html">갤러리</a>
+    <a href="hours.html">영업시간</a>
+    <a href="faq.html">FAQ</a>
+    <a href="subscribe.html">소식받기</a>
+  </div>
+  <p>&copy; 2026 온담(溫談). All rights reserved.</p>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var saved = localStorage.getItem('ondam-theme');
+  if(saved === 'dark'){
+    root.setAttribute('data-theme','dark');
+    btn.textContent = '☀️';
+  }
+  btn.addEventListener('click', function(){
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    if(isDark){
+      root.removeAttribute('data-theme');
+      btn.textContent = '🌙';
+      localStorage.setItem('ondam-theme','light');
+    }else{
+      root.setAttribute('data-theme','dark');
+      btn.textContent = '☀️';
+      localStorage.setItem('ondam-theme','dark');
+    }
+  });
+
+  var nav = document.getElementById('site-nav');
+  var menuBtn = document.getElementById('menu-toggle');
+  menuBtn.addEventListener('click', function(){
+    var isOpen = nav.classList.toggle('open');
+    menuBtn.textContent = isOpen ? '✕' : '☰';
+  });
+  nav.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      nav.classList.remove('open');
+      menuBtn.textContent = '☰';
+    });
+  });
+
+  var revealEls = document.querySelectorAll('.reveal');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(function(el){ io.observe(el); });
+})();
+</script>
+
+</body>
+</html>
